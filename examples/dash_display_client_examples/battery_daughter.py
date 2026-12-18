@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2021 Eva Herrada for Adafruit Industries
 # SPDX-License-Identifier: MIT
 
+import sys
 import time
 from os import getenv
 
@@ -11,6 +12,7 @@ import board
 import busio
 import displayio
 import neopixel
+import supervisor
 import terminalio
 from adafruit_display_text import label
 from adafruit_esp32spi import adafruit_esp32spi, adafruit_esp32spi_wifimanager
@@ -19,7 +21,11 @@ from adafruit_lc709203f import LC709203F
 from digitalio import DigitalInOut
 from i2cdisplaybus import I2CDisplayBus
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 
 # Get WiFi details and Adafruit IO keys, ensure these are setup in settings.toml
 # (visit io.adafruit.com if you need to create an account, or if you need your Adafruit IO key.)
@@ -112,6 +118,9 @@ HEIGHT = 32
 BORDER = 2
 
 display = adafruit_displayio_ssd1306.SSD1306(display_bus, width=WIDTH, height=HEIGHT)
+# Show the REPL and errors on this display.
+if sys.implementation.version[0] >= 11:
+    supervisor.runtime.display = display
 
 splash = displayio.Group()
 display.root_group = splash
